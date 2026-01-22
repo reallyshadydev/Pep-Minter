@@ -234,6 +234,27 @@ The server runs on port 3008 by default (configurable via `SERVER_PORT` environm
 http://localhost:3008/tx/<transaction_id>
 ```
 
+## Web Inscription Site
+
+Run the web UI (wallet creation, PRC-20, and file mints):
+
+```
+npm run web
+```
+
+The site runs at:
+
+```
+http://localhost:3000
+```
+
+### Web UI Notes
+
+- Uses the same `.env` RPC settings as the CLI (`NODE_RPC_URL`, `NODE_RPC_USER`, `NODE_RPC_PASS`, `FEE_PER_KB`).
+- If RPC is not configured, enable "Simulate only" to prepare inscriptions without broadcasting.
+- File mint uploads are capped at 1 MB and are embedded as JSON with metadata + base64 content.
+- Wallet keys are held in browser storage and sent to the server to sign transactions. Use a fresh wallet for testing.
+
 ## Protocol
 
 The pepinals protocol allows any size data to be inscribed onto Pepecoin.

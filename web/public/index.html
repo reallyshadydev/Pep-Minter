@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pepe Minter Inscription Site</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <h1>Pepe Minter Inscription Site</h1>
+        <p>Wallet creation, PRC-20 inscriptions, and file mints for Pepe.</p>
+      </div>
+      <div class="status-bar">
+        <div id="networkStatus">Network: loading...</div>
+        <div id="rpcStatus">RPC: loading...</div>
+        <div id="feeStatus">Fee: loading...</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Wallet</h2>
+        <p class="hint">
+          This demo stores your wallet key in the browser and uses the server to sign inscriptions.
+          Use a fresh wallet for testing and do not reuse keys from main holdings.
+        </p>
+
+        <div class="grid two">
+          <div>
+            <button id="createWalletBtn" class="primary">Create New Wallet</button>
+            <button id="forgetWalletBtn" class="ghost">Forget Wallet</button>
+          </div>
+          <div class="import-row">
+            <label for="importWif">Import Wallet (WIF)</label>
+            <input id="importWif" type="text" placeholder="Paste WIF private key" />
+            <button id="importWalletBtn">Import</button>
+          </div>
+        </div>
+
+        <div class="wallet-details">
+          <div>
+            <label>Address</label>
+            <div class="mono" id="walletAddress">Not connected</div>
+          </div>
+          <div>
+            <label>Private Key (WIF)</label>
+            <div class="mono" id="walletWif">Hidden</div>
+            <button id="toggleWifBtn" class="ghost">Show/Hide</button>
+          </div>
+          <div class="balance-row">
+            <div>
+              <label>Balance</label>
+              <div class="mono" id="walletBalance">0.00000000 PEPE</div>
+              <div class="subtle" id="walletUtxos">0 UTXOs</div>
+            </div>
+            <div class="row-actions">
+              <button id="syncWalletBtn">Sync Wallet</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div>
+            <h3>Deposit</h3>
+            <p class="hint">
+              Send PEPE to the address above, then click Sync Wallet to refresh UTXOs.
+            </p>
+          </div>
+          <div>
+            <h3>Simulate Funds</h3>
+            <p class="hint">Add test PEPE without broadcasting to the network.</p>
+            <div class="inline">
+              <input id="simulateAmount" type="number" min="0" step="0.00000001" placeholder="Amount in PEPE" />
+              <button id="simulateFundsBtn">Add Test Funds</button>
+              <button id="clearSimulatedBtn" class="ghost">Clear Simulated</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>PRC-20 Inscription</h2>
+        <p class="hint">
+          Deploy, mint, or transfer PRC-20 tokens via JSON inscriptions.
+        </p>
+
+        <form id="prc20Form" class="form-grid">
+          <label>
+            Operation
+            <select id="prc20Op">
+              <option value="deploy">Deploy</option>
+              <option value="mint">Mint</option>
+              <option value="transfer">Transfer</option>
+            </select>
+          </label>
+          <label>
+            Ticker
+            <input id="prc20Tick" type="text" placeholder="PEPE" maxlength="10" />
+          </label>
+          <label id="prc20MaxLabel">
+            Max Supply
+            <input id="prc20Max" type="number" min="0" step="1" placeholder="21000000" />
+          </label>
+          <label id="prc20LimitLabel">
+            Limit per Mint
+            <input id="prc20Limit" type="number" min="0" step="1" placeholder="1000" />
+          </label>
+          <label id="prc20AmountLabel" class="hidden">
+            Amount
+            <input id="prc20Amount" type="number" min="0" step="1" placeholder="1000" />
+          </label>
+          <label>
+            Recipient Address
+            <input id="prc20Address" type="text" placeholder="Defaults to your wallet address" />
+          </label>
+          <label>
+            Repeat Count
+            <input id="prc20Repeat" type="number" min="1" step="1" value="1" />
+          </label>
+          <label class="checkbox">
+            <input id="prc20Simulate" type="checkbox" />
+            Simulate only (no broadcast)
+          </label>
+          <button type="submit" class="primary">Inscribe PRC-20</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>File Mint</h2>
+        <p class="hint">
+          Upload images, videos, or documents (max 1 MB). Metadata and file data are embedded in a JSON inscription.
+        </p>
+        <form id="fileMintForm" class="form-grid" enctype="multipart/form-data">
+          <label>
+            File
+            <input id="fileInput" type="file" />
+          </label>
+          <label>
+            Name
+            <input id="fileName" type="text" placeholder="Optional display name" />
+          </label>
+          <label>
+            Description
+            <textarea id="fileDescription" rows="3" placeholder="Optional description"></textarea>
+          </label>
+          <label>
+            Tags (comma separated)
+            <input id="fileTags" type="text" placeholder="pepe, art, meme" />
+          </label>
+          <label>
+            Recipient Address
+            <input id="fileAddress" type="text" placeholder="Defaults to your wallet address" />
+          </label>
+          <label class="checkbox">
+            <input id="fileSimulate" type="checkbox" />
+            Simulate only (no broadcast)
+          </label>
+          <button type="submit" class="primary">Inscribe File</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Activity</h2>
+        <pre id="resultLog">Ready.</pre>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Note: Inscription transactions consume UTXOs and require miner fees. Always verify addresses and
+        fee rates before broadcasting.
+      </p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
