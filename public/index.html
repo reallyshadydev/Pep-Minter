@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pepe Minter - Inscription Platform</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🐸</span>
+                    <span class="logo-text">Pepe Minter</span>
+                </div>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="wallet">Wallet</button>
+                    <button class="nav-tab" data-tab="inscribe">Inscribe</button>
+                    <button class="nav-tab" data-tab="prc20">PRC-20</button>
+                    <button class="nav-tab" data-tab="file-mint">File Mint</button>
+                </nav>
+                <div class="network-status">
+                    <span class="status-dot"></span>
+                    <span id="networkStatus">Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Wallet Section -->
+            <section id="wallet-section" class="section active">
+                <div class="section-header">
+                    <h1>Wallet Management</h1>
+                    <p>Create or import your Pepe wallet to get started</p>
+                </div>
+
+                <!-- Wallet Status Card -->
+                <div class="card wallet-status-card" id="walletStatusCard" style="display: none;">
+                    <div class="card-header">
+                        <h3>Current Wallet</h3>
+                        <button class="btn btn-outline btn-sm" id="disconnectWallet">Disconnect</button>
+                    </div>
+                    <div class="wallet-info">
+                        <div class="info-row">
+                            <label>Address</label>
+                            <div class="address-display">
+                                <span id="walletAddress">-</span>
+                                <button class="btn-icon" onclick="copyToClipboard('walletAddress')">📋</button>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <label>Balance</label>
+                            <span id="walletBalance" class="balance-amount">0 PEPE</span>
+                        </div>
+                        <div class="info-row">
+                            <label>UTXOs</label>
+                            <span id="utxoCount">0</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" id="syncWallet">Sync Wallet</button>
+                    </div>
+                </div>
+
+                <!-- Create/Import Wallet -->
+                <div class="wallet-actions" id="walletActions">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Create New Wallet</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Generate a new Pepe wallet with a fresh private key.</p>
+                            <button class="btn btn-primary btn-lg" id="createWalletBtn">Create Wallet</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Import Existing Wallet</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="importPrivkey">Private Key (WIF)</label>
+                                <input type="password" id="importPrivkey" placeholder="Enter your private key" class="form-input">
+                                <button class="btn-icon toggle-password" onclick="togglePassword('importPrivkey')">👁️</button>
+                            </div>
+                            <button class="btn btn-secondary btn-lg" id="importWalletBtn">Import Wallet</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Private Key Display Modal -->
+                <div class="modal" id="privkeyModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>⚠️ Save Your Private Key</h3>
+                        </div>
+                        <div class="modal-body">
+                            <div class="warning-box">
+                                <p><strong>Important:</strong> This is the only time your private key will be shown. Save it securely!</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Your Address</label>
+                                <div class="code-display">
+                                    <code id="newWalletAddress"></code>
+                                    <button class="btn-icon" onclick="copyToClipboard('newWalletAddress')">📋</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Your Private Key</label>
+                                <div class="code-display sensitive">
+                                    <code id="newWalletPrivkey"></code>
+                                    <button class="btn-icon" onclick="copyToClipboard('newWalletPrivkey')">📋</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" id="confirmSavedKey">I've Saved My Key</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send PEPE Card -->
+                <div class="card" id="sendCard" style="display: none;">
+                    <div class="card-header">
+                        <h3>Send PEPE</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="sendToAddress">Recipient Address</label>
+                            <input type="text" id="sendToAddress" placeholder="Pepe address" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="sendAmount">Amount (PEPE)</label>
+                            <input type="number" id="sendAmount" placeholder="0.00" step="0.00000001" class="form-input">
+                        </div>
+                        <button class="btn btn-primary" id="sendPepeBtn">Send PEPE</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inscribe Section -->
+            <section id="inscribe-section" class="section">
+                <div class="section-header">
+                    <h1>Text Inscription</h1>
+                    <p>Inscribe text or JSON data onto the Pepecoin blockchain</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="inscribeText">Text Content</label>
+                            <textarea id="inscribeText" rows="6" placeholder="Enter your text to inscribe..." class="form-input"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="inscribeContentType">Content Type</label>
+                            <select id="inscribeContentType" class="form-input">
+                                <option value="text/plain;charset=utf-8">Plain Text</option>
+                                <option value="application/json">JSON</option>
+                                <option value="text/html;charset=utf-8">HTML</option>
+                                <option value="text/css">CSS</option>
+                                <option value="application/javascript">JavaScript</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inscribeToAddress">Recipient Address (optional)</label>
+                            <input type="text" id="inscribeToAddress" placeholder="Leave empty to use your address" class="form-input">
+                        </div>
+                        <button class="btn btn-primary btn-lg" id="inscribeTextBtn">Inscribe Text</button>
+                    </div>
+                </div>
+
+                <!-- Pepemap Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Pepemap Inscription</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>Inscribe a pepemap linked to a specific block height.</p>
+                        <div class="form-group">
+                            <label for="pepemapHeight">Block Height (optional)</label>
+                            <input type="number" id="pepemapHeight" placeholder="Leave empty for current block" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="pepemapToAddress">Recipient Address (optional)</label>
+                            <input type="text" id="pepemapToAddress" placeholder="Leave empty to use your address" class="form-input">
+                        </div>
+                        <button class="btn btn-secondary btn-lg" id="inscribePepemapBtn">Mint Pepemap</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRC-20 Section -->
+            <section id="prc20-section" class="section">
+                <div class="section-header">
+                    <h1>PRC-20 Tokens</h1>
+                    <p>Deploy, mint, and transfer PRC-20 tokens on Pepecoin</p>
+                </div>
+
+                <div class="tabs-container">
+                    <div class="sub-tabs">
+                        <button class="sub-tab active" data-subtab="deploy">Deploy</button>
+                        <button class="sub-tab" data-subtab="mint">Mint</button>
+                        <button class="sub-tab" data-subtab="transfer">Transfer</button>
+                    </div>
+
+                    <!-- Deploy Tab -->
+                    <div class="sub-tab-content active" id="deploy-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Deploy New Token</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="deployTicker">Token Ticker (4 characters)</label>
+                                    <input type="text" id="deployTicker" placeholder="e.g., PEPE" maxlength="4" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deployMaxSupply">Maximum Supply</label>
+                                    <input type="number" id="deployMaxSupply" placeholder="e.g., 21000000" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deployLimitPerMint">Limit Per Mint</label>
+                                    <input type="number" id="deployLimitPerMint" placeholder="e.g., 1000" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="deployToAddress">Deploy To Address (optional)</label>
+                                    <input type="text" id="deployToAddress" placeholder="Leave empty to use your address" class="form-input">
+                                </div>
+                                <div class="preview-box">
+                                    <label>Inscription Preview</label>
+                                    <pre id="deployPreview">{"p":"prc-20","op":"deploy","tick":"","max":"","lim":""}</pre>
+                                </div>
+                                <button class="btn btn-primary btn-lg" id="deployTokenBtn">Deploy Token</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mint Tab -->
+                    <div class="sub-tab-content" id="mint-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Mint Tokens</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="mintTicker">Token Ticker</label>
+                                    <input type="text" id="mintTicker" placeholder="e.g., PEPE" maxlength="4" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mintAmount">Amount</label>
+                                    <input type="number" id="mintAmount" placeholder="e.g., 1000" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mintRepeat">Repeat (number of mints)</label>
+                                    <input type="number" id="mintRepeat" value="1" min="1" max="100" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="mintToAddress">Mint To Address (optional)</label>
+                                    <input type="text" id="mintToAddress" placeholder="Leave empty to use your address" class="form-input">
+                                </div>
+                                <div class="preview-box">
+                                    <label>Inscription Preview</label>
+                                    <pre id="mintPreview">{"p":"prc-20","op":"mint","tick":"","amt":""}</pre>
+                                </div>
+                                <button class="btn btn-primary btn-lg" id="mintTokenBtn">Mint Tokens</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transfer Tab -->
+                    <div class="sub-tab-content" id="transfer-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Transfer Tokens</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="transferTicker">Token Ticker</label>
+                                    <input type="text" id="transferTicker" placeholder="e.g., PEPE" maxlength="4" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="transferAmount">Amount</label>
+                                    <input type="number" id="transferAmount" placeholder="e.g., 1000" class="form-input">
+                                </div>
+                                <div class="form-group">
+                                    <label for="transferToAddress">Recipient Address</label>
+                                    <input type="text" id="transferToAddress" placeholder="Recipient's Pepe address" class="form-input">
+                                </div>
+                                <div class="preview-box">
+                                    <label>Inscription Preview</label>
+                                    <pre id="transferPreview">{"p":"prc-20","op":"transfer","tick":"","amt":""}</pre>
+                                </div>
+                                <button class="btn btn-primary btn-lg" id="transferTokenBtn">Transfer Tokens</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Mint Section -->
+            <section id="file-mint-section" class="section">
+                <div class="section-header">
+                    <h1>File Inscription</h1>
+                    <p>Inscribe images, videos, documents, and other files (max 1MB)</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <input type="file" id="fileInput" class="file-input" accept="image/*,video/*,audio/*,.pdf,.txt,.json,.html,.css,.js,.svg">
+                            <div class="upload-placeholder">
+                                <span class="upload-icon">📁</span>
+                                <p>Drag and drop a file here or click to browse</p>
+                                <p class="file-limits">Supported: Images, Videos, Audio, PDF, Text, JSON, HTML, CSS, JS, SVG (Max 1MB)</p>
+                            </div>
+                            <div class="file-preview" id="filePreview" style="display: none;">
+                                <div id="previewContent"></div>
+                                <div class="file-info">
+                                    <p><strong>Name:</strong> <span id="fileName"></span></p>
+                                    <p><strong>Size:</strong> <span id="fileSize"></span></p>
+                                    <p><strong>Type:</strong> <span id="fileType"></span></p>
+                                </div>
+                                <button class="btn btn-outline" id="removeFile">Remove File</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fileMintToAddress">Recipient Address (optional)</label>
+                            <input type="text" id="fileMintToAddress" placeholder="Leave empty to use your address" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fileMetadata">Metadata (optional JSON)</label>
+                            <textarea id="fileMetadata" rows="3" placeholder='{"name": "My NFT", "description": "..."}' class="form-input"></textarea>
+                        </div>
+
+                        <button class="btn btn-primary btn-lg" id="inscribeFileBtn" disabled>Inscribe File</button>
+                    </div>
+                </div>
+
+                <!-- Quick Templates -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Supported File Types</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="file-types-grid">
+                            <div class="file-type-item">
+                                <span class="file-type-icon">🖼️</span>
+                                <span>Images</span>
+                                <small>PNG, JPG, GIF, WebP, SVG</small>
+                            </div>
+                            <div class="file-type-item">
+                                <span class="file-type-icon">🎬</span>
+                                <span>Videos</span>
+                                <small>MP4, WebM</small>
+                            </div>
+                            <div class="file-type-item">
+                                <span class="file-type-icon">🎵</span>
+                                <span>Audio</span>
+                                <small>MP3, WAV, OGG</small>
+                            </div>
+                            <div class="file-type-item">
+                                <span class="file-type-icon">📄</span>
+                                <span>Documents</span>
+                                <small>PDF, TXT, JSON</small>
+                            </div>
+                            <div class="file-type-item">
+                                <span class="file-type-icon">💻</span>
+                                <span>Code</span>
+                                <small>HTML, CSS, JS</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p id="loadingText">Processing...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
