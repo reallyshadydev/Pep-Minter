@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pepe Minter - Inscribe</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/bitcore-lib.js"></script>
+</head>
+<body>
+    <header>
+        <h1>🐸 Pepe Minter</h1>
+        <nav>
+            <a href="index.html">Wallet</a>
+            <a href="inscribe.html" class="active">Inscribe</a>
+        </nav>
+    </header>
+
+    <main>
+        <div id="wallet-status" class="card">
+            <div class="info-row">
+                <span class="label">Wallet:</span>
+                <span id="wallet-address" class="value code">Not Connected</span>
+            </div>
+            <div class="info-row">
+                <span class="label">Balance:</span>
+                <span id="wallet-balance" class="value">0</span> <span class="unit">PEPE</span>
+                <button id="refresh-balance-btn">🔄</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="prc20">PRC-20</button>
+                <button class="tab-btn" data-tab="file">File Mint</button>
+            </div>
+
+            <div id="prc20-tab" class="tab-content">
+                <h3>PRC-20 Operations</h3>
+                <label>Operation:</label>
+                <select id="prc20-op">
+                    <option value="deploy">Deploy</option>
+                    <option value="mint">Mint</option>
+                    <option value="transfer">Transfer</option>
+                </select>
+
+                <div id="prc20-fields">
+                    <input type="text" id="prc20-tick" placeholder="Ticker (e.g. pepe)" maxlength="4">
+                    
+                    <div id="deploy-fields">
+                        <input type="text" id="prc20-max" placeholder="Max Supply">
+                        <input type="text" id="prc20-lim" placeholder="Mint Limit">
+                    </div>
+
+                    <div id="mint-transfer-fields" class="hidden">
+                        <input type="text" id="prc20-amt" placeholder="Amount">
+                    </div>
+                    
+                    <div id="mint-repeat-field" class="hidden">
+                         <input type="number" id="prc20-repeat" placeholder="Repeat Count (Bulk Mint)" value="1" min="1">
+                    </div>
+                </div>
+
+                <label>Receiver Address (Optional, defaults to your wallet):</label>
+                <input type="text" id="prc20-receiver" placeholder="Receiver Address">
+
+                <button id="prc20-btn" class="primary-btn">Inscribe PRC-20</button>
+            </div>
+
+            <div id="file-tab" class="tab-content hidden">
+                <h3>File Inscription</h3>
+                <p>Upload a file to inscribe (max 1MB).</p>
+                
+                <input type="file" id="file-input">
+                
+                <div id="file-preview" class="hidden">
+                    <p>Selected: <span id="file-name"></span> (<span id="file-size"></span> bytes)</p>
+                    <p>MIME Type: <span id="file-type"></span></p>
+                </div>
+
+                <label>Receiver Address (Optional, defaults to your wallet):</label>
+                <input type="text" id="file-receiver" placeholder="Receiver Address">
+
+                <button id="file-btn" class="primary-btn" disabled>Inscribe File</button>
+            </div>
+        </div>
+
+        <div id="log-output" class="log-container">
+            <div class="log-entry">Waiting for action...</div>
+        </div>
+    </main>
+
+    <script src="js/inscribe.js"></script>
+</body>
+</html>

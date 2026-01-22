@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pepe Minter - Wallet</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/bitcore-lib.js"></script>
+</head>
+<body>
+    <header>
+        <h1>🐸 Pepe Minter</h1>
+        <nav>
+            <a href="index.html" class="active">Wallet</a>
+            <a href="inscribe.html">Inscribe</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="wallet-section">
+            <h2>Wallet Management</h2>
+            
+            <div id="no-wallet" class="card">
+                <h3>Get Started</h3>
+                <p>Create a new wallet or import an existing one to start inscribing.</p>
+                <div class="actions">
+                    <button id="create-wallet-btn" class="primary-btn">Create New Wallet</button>
+                    <button id="import-wallet-btn" class="secondary-btn">Import Wallet</button>
+                </div>
+                <div id="import-form" class="hidden">
+                    <input type="text" id="import-wif" placeholder="Enter Private Key (WIF)">
+                    <button id="confirm-import-btn">Import</button>
+                </div>
+            </div>
+
+            <div id="wallet-info" class="card hidden">
+                <h3>Your Wallet</h3>
+                <div class="info-row">
+                    <span class="label">Address:</span>
+                    <span id="wallet-address" class="value code"></span>
+                    <button class="copy-btn" data-target="wallet-address">📋</button>
+                </div>
+                <div class="info-row">
+                    <span class="label">Balance:</span>
+                    <span id="wallet-balance" class="value">0</span> <span class="unit">PEPE</span>
+                    <button id="refresh-balance-btn">🔄</button>
+                </div>
+                <div class="info-row">
+                    <span class="label">Private Key (WIF):</span>
+                    <div class="blur-container">
+                        <span id="wallet-wif" class="value code blur"></span>
+                        <button id="toggle-wif-btn">👁️</button>
+                    </div>
+                    <button class="copy-btn" data-target="wallet-wif">📋</button>
+                </div>
+                
+                <div class="alert warning">
+                    <strong>⚠️ IMPORTANT:</strong> Save your Private Key immediately! It is stored only in your browser. If you clear your cache, it will be lost forever.
+                </div>
+
+                <div class="actions">
+                    <button id="logout-btn" class="danger-btn">Remove Wallet</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="faucet-section" class="card">
+            <h3>Load Wallet</h3>
+            <p>To use the Inscribe page, you need to load your wallet with PEPE.</p>
+            <p>Send PEPE to your address above.</p>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

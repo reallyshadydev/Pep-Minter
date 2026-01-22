@@ -14,6 +14,7 @@ dogecore.versionGuard = function(version) {
 };
 dogecore.versionGuard(global._dogecore);
 global._dogecore = dogecore.version;
+global.bitcore = dogecore;
 
 // crypto
 dogecore.crypto = {};
